@@ -18,7 +18,10 @@
 <div class="panel"><h2>Kết nối nhiều điện thoại</h2><p class="sub">Muốn máy học sinh và máy MC thấy cùng dữ liệu, cần Firebase Realtime Database.</p><label>Firebase config (dán object JSON)</label><textarea id="firebaseConfig" rows="7" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://...","projectId":"...","appId":"..."}'></textarea><button class="primary" id="connectFirebase">Kết nối Firebase</button><button class="secondary" id="localMode">Dùng thử trên thiết bị này</button><div class="alert">Cần giáo viên/người quản lý tạo Firebase trước. Chỉ thu tên/biệt danh. Không dùng quyền ghi công khai cho dữ liệu thật.</div></div>
 </div></section>
 </main><footer>DỰ ÁN HỌC TẬP HĐTNHN · KHÔNG PHẢI HỆ THỐNG CHÍNH THỨC CỦA SACOMBANK</footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+
+Sau đó:
 <script>
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);let room=(params.get('room')||'LOTTO01').replace(/[^a-z0-9_-]/gi,'').slice(0,30)||'LOTTO01';
 let mode='local',db=null,ref=null,people={},called=[],nextNum=1,pending=null,myTicket=null,unsub=null;
