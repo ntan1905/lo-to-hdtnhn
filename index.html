@@ -43,7 +43,27 @@ $('drawBtn').onclick=()=>{let avail=Object.values(people).filter(p=>!called.incl
 $('confirmBtn').onclick=async()=>{if(!pending)return;let n=pending.num;try{if(mode==='firebase'){await ref.child('called').transaction(v=>{v=Array.isArray(v)?v:[];if(!v.includes(n))v.push(n);return v})}else{if(!called.includes(n))called.push(n);localSave()}pending=null;$('stageNumber').textContent=pad(n);$('stageName').textContent='ĐÃ GỌI – Mời bạn lên sân khấu!';$('confirmBtn').disabled=true;$('skipBtn').disabled=true;$('drawBtn').disabled=false;render()}catch(e){alert('Lỗi lưu số: '+e.message)}};
 $('skipBtn').onclick=()=>{pending=null;$('stageNumber').textContent='---';$('stageName').textContent='Đã bỏ qua. Chọn số khác nhé.';$('confirmBtn').disabled=true;$('skipBtn').disabled=true;$('drawBtn').disabled=false};
 function subscribe(){if(unsub)unsub();ref=db.ref('lottoRooms/'+room);let cb=s=>apply(s.val());ref.on('value',cb);unsub=()=>ref.off('value',cb);ref.child('people').on('value',s=>{people=s.val()||{};render()});ref.child('called').on('value',s=>{called=s.val()||[];render()});ref.child('nextNum').on('value',s=>nextNum=Number(s.val())||1);status('Đã kết nối trực tuyến',true)}
-$('connectFirebase').onclick=()=>{try{let cfg=JSON.parse($('firebaseConfig').value);if(!cfg.apiKey||!cfg.databaseURL)throw Error('Thiếu apiKey hoặc databaseURL');if(!firebase.apps.length)firebase.initializeApp(cfg);db=firebase.database();mode='firebase';subscribe();localStorage.setItem('lotto_fb_cfg',JSON.stringify(cfg));alert('Đã kết nối phòng '+room)}catch(e){alert('Không kết nối được: '+e.message)}};
+$('connectFirebase').onclick=async()=>{
+  try {
+    let cfg=JSON.parse($('firebaseConfig').value);
+    if(!cfg.apiKey||!cfg.databaseURL)
+      throw Error('Thiếu apiKey hoặc databaseURL');
+
+    if(!firebase.apps.length)
+      firebase.initializeApp(cfg);
+
+    await firebase.auth().signInAnonymously();
+
+    db=firebase.database();
+    mode='firebase';
+    subscribe();
+
+    localStorage.setItem('lotto_fb_cfg',JSON.stringify(cfg));
+    alert('Đã đăng nhập và kết nối Firebase');
+  } catch(e) {
+    alert('Lỗi Firebase: '+e.message);
+  }
+};
 $('localMode').onclick=()=>{if(unsub)unsub();mode='local';localLoad();status('Chế độ thử trên thiết bị này');render()};
 function qr(){let u=$('publicUrl').value.trim();if(!/^https?:\/\//i.test(u)){alert('Nhập URL website công khai bắt đầu bằng https://');return}let dest=new URL(u);dest.searchParams.set('room',room);$('qrcode').innerHTML='';if(!window.QRCode){alert('Không tải được thư viện QR, hãy kiểm tra Internet');return}new QRCode($('qrcode'),{text:dest.toString(),width:190,height:190,colorDark:'#102b52',colorLight:'#fff'});$('downloadQR').disabled=false;localStorage.setItem('lotto_url',u)}
 $('createQR').onclick=qr;$('downloadQR').onclick=()=>{let c=$('qrcode').querySelector('canvas'),i=$('qrcode').querySelector('img'),a=document.createElement('a');a.download='ma-qr-lo-to.png';a.href=c?c.toDataURL('image/png'):i.src;a.click()};
